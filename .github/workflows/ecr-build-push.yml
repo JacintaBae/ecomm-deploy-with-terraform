@@ -20,7 +20,7 @@ jobs:
       list: ${{ steps.list.outputs.list }}
     steps:
       - id: list
-        run: echo 'list=["accounting","ad","agent","cart","chatbot","checkout","currency","email", "flagd-ui","fraud-detection","frontend","frontend-proxy","image-provider", "kafka","load-generator","mcp","opamp-server","opensearch","payment","product-catalog","quote","recommendation","shipping","telemetry-docs"]' >> "$GITHUB_OUTPUT"
+        run: echo 'list=["currency","flagd-ui",]' >> "$GITHUB_OUTPUT"
 
         # All: ["chatbot","accounting","ad","agent","cart","chatbot","checkout","currency","email",
         #       "flagd-ui","fraud-detection","frontend","frontend-proxy","image-provider",
@@ -64,9 +64,16 @@ jobs:
       - name: Create the ECR repository if it doesn't exist
         run: aws ecr describe-repositories --repository-names "$IMAGE" ||
              aws ecr create-repository --repository-name "$IMAGE" --image-scanning-configuration scanOnPush=true
-
       - name: Read version pins from .env
         run: grep -E '^(OTEL_JAVA_AGENT_VERSION|OPENTELEMETRY_CPP_VERSION|OPAMP_GO_REF)=' .env >> "$GITHUB_ENV"
+
+      - name: Prepare currency proto folder
+        if: matrix.service == 'currency'
+        run: |
+          mkdir -p src/currency/proto
+          cp pb/demo.proto src/currency/proto/demo.proto
+      # - name: Read version pins from .env
+      #   run: grep -E '^(OTEL_JAVA_AGENT_VERSION|OPENTELEMETRY_CPP_VERSION|OPAMP_GO_REF)=' .env >> "$GITHUB_ENV"
 
       # Self-hosted runner: free disk space left over from earlier builds
       # (layers are still reused from the GitHub Actions cache)
